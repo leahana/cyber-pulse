@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "type": "cdrive",
+  "collected_at": "2026-12-28T14:00:00+08:00",
+  "scan_stats": { "elapsed_sec": 24.5, "total_bytes": 173597212672, "total_gb": 161.68, "total_files": 420123, "skipped_errors": 12 },
+  "meta": { "computer": "DEMO-GAME-PC", "user": "Player", "is_admin": true },
+  "system": { "os_caption": "Microsoft Windows 11 Pro", "os_version": "10.0.26200", "os_build": "26200", "ram_total_gb": 32.0, "last_boot": "2026-12-28 09:00:00" },
+  "drives": [
+    { "drive": "C:", "label": "System", "fs": "NTFS", "total_gb": 200.0, "used_gb": 161.68, "free_gb": 38.32, "used_pct": 80.8 },
+    { "drive": "D:", "label": "Data", "fs": "NTFS", "total_gb": 1662.7, "used_gb": 1167.17, "free_gb": 495.53, "used_pct": 70.2 }
+  ],
+  "user_shell_folders": { "desktop": "D:\\Users\\Player\\Desktop", "documents": "D:\\Users\\Player\\Documents", "videos": "D:\\Users\\Player\\Videos" },
+  "pagefile_power": { "pagefiles": [ { "name": "D:\\pagefile.sys", "allocated_mb": 49152, "current_mb": 780, "peak_mb": 1148 } ] },
+  "breakdown": {
+    "c_root": [
+      { "path": "C:\\Users", "bytes": 80455475200, "gb": 74.93, "files": 277539 },
+      { "path": "C:\\Windows", "bytes": 49349173248, "gb": 45.96, "files": 161992 },
+      { "path": "C:\\ProgramData", "bytes": 20937965568, "gb": 19.5, "files": 25123 },
+      { "path": "C:\\DrvPath", "bytes": 4745938534, "gb": 4.42, "files": 28 }
+    ],
+    "users": {
+      "C:\\Users\\Player": {
+        "appdata_l1": [
+          { "path": "C:\\Users\\Player\\AppData\\Local", "bytes": 52248272896, "gb": 48.66, "files": 180000 },
+          { "path": "C:\\Users\\Player\\AppData\\Roaming", "bytes": 22140559360, "gb": 20.62, "files": 75000 },
+          { "path": "C:\\Users\\Player\\AppData\\ACLOS", "bytes": 558345748, "gb": 0.52, "files": 12 }
+        ],
+        "local": [
+          { "path": "C:\\Users\\Player\\AppData\\Local\\rapoo-updater", "bytes": 397284474, "gb": 0.37, "files": 4 },
+          { "path": "C:\\Users\\Player\\AppData\\Local\\X-mod", "bytes": 1846835937, "gb": 1.72, "files": 14 }
+        ],
+        "roaming": [],
+        "locallow": [],
+        "downloads": []
+      }
+    }
+  },
+  "exact_buckets": {
+    "C:\\Windows\\Installer": { "bytes": 2984999321, "gb": 2.78, "files": 420 },
+    "C:\\Windows\\WinSxS": { "bytes": 14055280640, "gb": 13.09, "files": 92000 },
+    "C:\\ProgramData\\NVIDIA\\NGX": { "bytes": 1653562409, "gb": 1.54, "files": 35 },
+    "C:\\ProgramData\\Ubisoft\\Ubisoft Game Launcher\\patch": { "bytes": 6603512217, "gb": 6.15, "files": 90 },
+    "C:\\ProgramData\\NVIDIA Corporation\\NVIDIA app\\UpdateFramework\\ota-artifacts": { "bytes": 5132485263, "gb": 4.78, "files": 12 },
+    "C:\\ProgramData\\LGHUB\\cache": { "bytes": 783831531, "gb": 0.73, "files": 8 },
+    "C:\\ProgramData\\LGHUB\\depots": { "bytes": 783831531, "gb": 0.73, "files": 120 },
+    "C:\\DrvPath": { "bytes": 4745938534, "gb": 4.42, "files": 28 },
+    "C:\\Users\\Player\\AppData\\Local\\NVIDIA\\DXCache": { "bytes": 13582834073, "gb": 12.65, "files": 88 },
+    "C:\\Users\\Player\\AppData\\Local\\D3DSCache": { "bytes": 9556302233, "gb": 8.9, "files": 16 },
+    "C:\\Users\\Player\\AppData\\Local\\Temp": { "bytes": 1578400481, "gb": 1.47, "files": 1500 },
+    "C:\\Users\\Player\\AppData\\ACLOS\\aclos-highlight": { "bytes": 558345748, "gb": 0.52, "files": 10 },
+    "C:\\Users\\Player\\AppData\\LocalLow\\Gamfs\\BrownDust II": { "bytes": 2963527434, "gb": 2.76, "files": 3000 },
+    "C:\\Users\\Player\\AppData\\Roaming\\XIVLauncherCN\\pluginConfigs": { "bytes": 125829120, "gb": 0.12, "files": 210 }
+  },
+  "driver_store": {
+    "packages": [
+      { "published": "oem23.inf", "original": "nv_dispi.inf", "provider": "NVIDIA", "class": "Display", "version": "32.0.16.2147", "date": "11/28/2026", "in_use": true, "devices": ["NVIDIA GeForce RTX 4070 SUPER"], "size_mb": 2940.0 },
+      { "published": "oem21.inf", "original": "nv_dispi.inf", "provider": "NVIDIA", "class": "Display", "version": "32.0.16.2140", "date": "11/10/2026", "in_use": false, "devices": [], "size_mb": 2940.0 }
+    ]
+  },
+  "dism": {
+    "skipped": false,
+    "raw": "Backups and Disabled Features : 5.14 GB\nNumber of Reclaimable Packages : 2\nComponent Store Cleanup Recommended : Yes"
+  },
+  "large_files": [
+    { "path": "C:\\Users\\Player\\AppData\\Local\\D3DSCache\\demo.dxcache", "bytes": 9556302233, "gb": 8.9 }
+  ]
+}

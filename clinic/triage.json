@@ -1,0 +1,80 @@
+{
+  "signals": [
+    {
+      "id": "restart",
+      "title": "异常重启或蓝屏",
+      "match": "kernel[- ]power[\\s\\S]{0,60}?\\b41\\b|\\bbugcheck(?:code)?\\b|\\bbsod\\b|蓝屏|意外重新启动|异常重启",
+      "advice": "先保存重要资料、停止代码和转储，记下出错前的操作。事件 41 只说明关机不正常，单凭它无法判断电源损坏。反复重启就暂停清理，找人复核。"
+    },
+    {
+      "id": "space",
+      "title": "写入时空间不足",
+      "match": "\\b(?:0x80070070|enospc|error_disk_full)\\b|no space left on device|磁盘空间不足|没有足够的磁盘空间",
+      "advice": "先确认写入目标盘和临时目录所在盘。若是 C 盘，打开“此电脑”查看总容量和可用容量，再做空间初诊。"
+    },
+    {
+      "id": "busy",
+      "title": "文件可能被占用",
+      "match": "\\b(?:0x80070020|error_sharing_violation|ebusy)\\b|being used by another process|另一个程序正在使用",
+      "advice": "保存工作，正常退出打开该文件的程序及同步工具，再试一次。别强行结束系统进程。"
+    },
+    {
+      "id": "denied",
+      "title": "访问被拒绝",
+      "match": "\\b(?:0x80070005|eacces|error_access_denied)\\b|access (?:is )?denied|permission denied|拒绝访问|访问被拒绝",
+      "advice": "在自己的文档目录试存一个新文件。若正常，再核对原目录权限和安全软件的拦截记录。保留防护，不要给整盘改权限。"
+    },
+    {
+      "id": "missing",
+      "title": "文件或路径找不到",
+      "match": "\\b(?:0x8007000[23]|enoent|error_(?:file|path)_not_found)\\b|no such file or directory|系统找不到指定的(?:文件|路径)",
+      "advice": "确认原文件、盘符和快捷方式目标是否还在，留意最近是否移动过目录。缺失组件请用原应用的修复入口。"
+    },
+    {
+      "id": "dns",
+      "title": "域名解析失败",
+      "match": "\\b(?:enotfound|eai_again|error_winhttp_name_not_resolved|0x80072ee7)\\b|(?:winhttp|error|错误)[^0-9\\r\\n]{0,16}12007\\b|域名解析失败|could not resolve host",
+      "advice": "用同一台电脑的浏览器尝试打开目标服务和一个常用网站，再切换网络复试。记录是单个服务失败还是所有网站都失败。"
+    },
+    {
+      "id": "timeout",
+      "title": "请求超时",
+      "match": "\\b(?:etimedout|error_winhttp_timeout|0x80072ee2)\\b|(?:winhttp|error|错误)[^0-9\\r\\n]{0,16}12002\\b|connection timed out|连接超时|请求超时",
+      "advice": "先查服务状态，再用另一条网络复试。若操作涉及付款或提交，先核对是否已成功，避免重复提交。"
+    },
+    {
+      "id": "audio-service",
+      "title": "音频服务不可用",
+      "match": "音频服务未运行|audio service is not running|\\b(?:audclnt_e_service_not_running|0x88890010)\\b",
+      "advice": "检查 Windows Audio 与 AudioEndpointBuilder 两项服务状态及故障发生时间。先保存日志证据，不要盲目重装声卡驱动。"
+    },
+    {
+      "id": "audio-endpoint",
+      "title": "音频输出端点缺失或失效",
+      "match": "未安装音频输出设备|no audio output device is installed|\\b(?:audclnt_e_device_invalidated|0x88890004)\\b",
+      "advice": "先确认耳机、显示器背面音响或主机音箱的实际接线位置，再核对播放端点、默认通信设备、显示器自身音量静音与近期插拔记录。"
+    },
+    {
+      "id": "usb-resource",
+      "title": "USB 控制器带宽或资源告警",
+      "match": "usb\\s*控制器资源不足|not enough usb controller resources|insufficient usb controller resources",
+      "advice": "常见于多路 USB 声卡或高速外设共用同一集线器。尝试让无线耳机接收器独占一路 USB 2.0 数据口或改插主板独立接口复测。"
+    },
+    {
+      "id": "usb-enum",
+      "title": "USB 设备枚举或识别失败",
+      "match": "设备描述符请求失败|device descriptor request failed|usb\\s*设备枚举失败|usb device not recognized|无法识别的\\s*usb\\s*设备",
+      "advice": "先排查桌面拓展台的纯供电口、独立机械开关、C转A单面转接头（可翻转 180 度复测）与上行数据线。指示灯亮仅代表通电，不代表数据线已通。"
+    }
+  ],
+  "buckets": {
+    "temp": {"label": "临时目录", "ids": ["windows-temp","user-temp"]},
+    "update": {"label": "安装和更新包", "ids": ["ubisoft-patch","nvidia-ota-artifacts","nvidia-downloader","drvpath-leftover","lghub-cache","google-crx-cache","windows-update-dl","electron-updaters","doubao-update","sogoupdf-update","aliim-update","browser-updates-cache"]},
+    "apps": {"label": "应用与开发缓存", "ids": ["browser-chrome","browser-quark","qq-roaming","wps-roaming","cn-office-im-cache","oopz-cache","npm-cache","pip-cache","uv-cache","nuget-http-cache","playwright-browsers","app-shell-cache"]},
+    "shader": {"label": "着色器所在目录", "ids": ["nvidia-dxcache","d3d-scache","hogwarts-shader","borderlands3-shader","nrc-shader","ffxvi-shader","b1-shader","wardogs-shader"]},
+    "keep": {"label": "个人内容或待确认项", "ids": ["browndust2","x-mod","aclos-highlight","ccvoicehub-record","thunder-network-pd","recycle-bin","huggingface-hub","desktop-review","downloads-review"]},
+    "dump": {"label": "故障转储", "ids": ["crash-dumps"]}
+  },
+  "storage": "在 Windows 的“设置 → 系统 → 存储”逐项预览临时文件或清理建议。应用缓存走应用内设置。保留下载、存档、聊天记录、本地模型和故障转储，别手删系统目录或驱动。",
+  "review": "只比较可用空间。迁移、下载和后台写入也会影响数值。请自行核对重要文件，并重试原来的操作。"
+}

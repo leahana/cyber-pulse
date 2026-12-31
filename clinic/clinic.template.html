@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>赛博义诊 · 朋友自助排查</title>
+<style>
+:root{color-scheme:light;--ink:#163b35;--muted:#566d66;--paper:#f6f5ef;--green:#096952;--mist:#e9f3eb;--line:#d8e1d9;--sand:#fbf0d9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.68 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1120px;margin:auto;padding:28px clamp(16px,4vw,46px) 24px}
+header,.row,.end,.cmd,.status,.tools,.actions{display:flex;align-items:center;gap:12px}header,.row,.cmd{justify-content:space-between}
+header{padding-bottom:22px;border-bottom:1px solid #ccd9d0}.brand{display:flex;align-items:center;gap:13px}
+svg{flex:none}.logo{width:42px;height:42px;border-radius:13px;background:var(--ink);padding:7px}
+h1,h2,h3,p{margin:0}h1{font-size:23px;line-height:1.4;letter-spacing:.04em}h2{font-size:20px;line-height:1.45}h3{font-size:17px}
+small,.small,.sub,footer{font-size:13px;color:var(--muted)}.status{gap:6px;color:var(--green);font-size:13px}
+.dot{border-radius:50%;width:8px;height:8px;background:#30966a;box-shadow:0 0 0 3px #deede1;margin:0 4px}
+button,textarea,input{font:inherit;color:inherit}button,.file{cursor:pointer;border:1px solid #c5d6cd;background:#fffefa;border-radius:10px;padding:9px 15px;line-height:1.5;font-weight:600;transition:background .15s}
+button:hover,.file:hover{background:#e7f2ea}button:focus-visible,input:focus-visible,textarea:focus-visible,.file:focus-within{outline:3px solid #68b493;outline-offset:2px}
+.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:#124f43}.ghost{background:none;color:var(--muted);font-size:13px;padding:6px 11px}
+.intro{margin:22px 0 18px}.intro h2{font-size:clamp(22px,3.2vw,30px);letter-spacing:-.03em}.sub{margin-top:5px;font-size:14px}
+.grid{display:grid;grid-template-columns:1.06fr 1fr;gap:18px;align-items:start}
+section{padding:clamp(16px,2.2vw,26px);background:#fffefa;border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 14px #20372b04;min-width:0}
+.tabs{display:flex;border-radius:12px;background:#eef1eb;padding:4px;margin-bottom:18px;gap:4px}
+.tabs button{flex:1;border:0;background:none;color:var(--muted)}
+.tabs [aria-pressed=true]{background:var(--ink);color:white;box-shadow:0 2px 5px #123a3520}
+.tools,.actions{flex-wrap:wrap;gap:8px;margin-top:12px}.chip{background:#f4f6f1;border:1px solid #dee5df;color:#386054;font-size:13px;border-radius:100px;padding:6px 12px}
+label{font-size:14px;font-weight:600}.file{position:relative;text-align:center;font-size:14px;display:inline-block}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+textarea,input[type=text]{width:100%;border:1px solid #cdd9cf;border-radius:12px;padding:12px;background:#fcfcf8;font-size:16px}
+textarea{display:block;margin-top:10px;min-height:130px;resize:vertical;font:14px/1.75 ui-monospace,Consolas,monospace}
+input[type=text]{display:block;min-width:0;margin-top:5px;font-variant-numeric:tabular-nums}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 10px}.span{grid-column:1/-1}
+.rule{margin:18px 0 0;padding-top:15px;border-top:1px solid var(--line)}
+.output{background:#fdfefa}.output .top{display:flex;align-items:center;gap:9px}.tag{font-size:12px;background:var(--mist);color:var(--green);border-radius:6px;padding:3px 8px}
+.bubble{border-radius:4px 14px 14px;background:var(--mist);padding:16px 17px;margin:16px 0 0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.75}
+.bubble h3{margin-bottom:6px}.note{background:var(--sand);color:#79501b;padding:10px 13px;border-radius:10px;font-size:13px;margin:12px 0;white-space:pre-line}
+.cmd{gap:8px;background:#f1f3ed;border:1px solid #dbe4da;border-radius:11px;padding:10px 11px;margin:8px 0}
+code{font:14px/1.6 ui-monospace,Consolas,monospace;word-break:break-word;white-space:pre-wrap;user-select:all}
+.cmd button{flex-shrink:0;font-size:13px;padding:6px 11px;color:var(--green)}
+#notice{font-size:13px;color:var(--green);white-space:pre-line}#notice:not(:empty){margin-top:10px}
+#issue{margin-top:10px;color:#ac4727;font-size:14px}
+#summary{margin-top:12px;background:#e8f0e8;padding:13px;border-radius:10px;white-space:pre-line}
+footer{line-height:1.7;margin:16px 2px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+[hidden]{display:none!important}
+@media(max-width:790px){main{max-width:610px;padding-top:18px}.grid{grid-template-columns:1fr}.intro{margin:18px 0 14px}header{padding-bottom:16px}.sub{font-size:13px}}
+@media(max-width:480px){.brand small{display:none}.end{gap:8px}.logo{height:34px;width:34px;border-radius:9px}.brand{gap:8px}h1{font-size:19px}.grid{gap:12px}.chip{padding:6px 9px}.cmd{flex-wrap:wrap}.status{font-size:12px}.fields{gap:8px}.ghost{padding:5px 9px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 17h7l4-11 6 20 4-13 2 4h5" stroke="#b3f5ce" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h1>赛博义诊</h1><small>Windows 电脑自助排查</small></div>
+  </div>
+  <div class="end"><span class="status"><i class="dot"></i>本地处理</span><button class="ghost" id="reset">清空</button></div>
+</header>
+<div class="intro"><h2>电脑出了什么状况？</h2><p class="sub">先在这里试一遍。原文件留在电脑上，需要找人帮忙时，只复制你确认过的摘要。</p></div>
+<div class="grid">
+<section aria-label="输入">
+  <div class="tabs"><button id="logTab" aria-pressed="true">查报错</button><button id="driveTab" aria-pressed="false">看 C 盘</button></div>
+  <div id="logForm">
+    <div class="row"><label for="raw">错误码或报错片段</label><label class="file">选择日志<input type="file" aria-label="选择日志" id="logs" accept=".txt,.log"></label></div>
+    <textarea autocomplete="off" spellcheck="false" id="raw" placeholder="例如安装时报错 0x80070070&#10;也可以选取本地 .txt 或 .log 文件"></textarea>
+    <div class="tools"><span class="small">试试</span><button class="chip" data-example="space">安装失败</button><button class="chip" data-example="restart">突然重启</button><button class="chip" data-example="dns">连不上网</button></div>
+    <div class="actions"><button class="primary" id="checkLog">查看排查建议</button><small>文本文件上限 2 MiB</small></div>
+    <p class="rule small">只提取能识别的故障类别。分析后自动清空输入框，原文件不会被改动。请勿粘贴账号、凭据或个人资料。</p>
+  </div>
+  <div id="diskForm" hidden>
+    <div class="row"><h3>C 盘空间</h3><button class="chip" id="sampleDrive">试一组前后数据</button></div>
+    <p class="sub">在“此电脑”查看同一台电脑的 C 盘，单位用 GB。</p>
+    <div class="fields">
+      <label>总容量<input autocomplete="off" inputmode="decimal" type="text" id="total" placeholder="200"></label>
+      <label>初次可用<input autocomplete="off" inputmode="decimal" type="text" id="free" placeholder="3.5"></label>
+      <label class="span">复查时可用 <small>选填，手动处理后再填</small><input autocomplete="off" inputmode="decimal" type="text" id="after" placeholder="15"></label>
+    </div>
+    <div class="actions"><button class="primary" id="calc">查看空间建议</button><label class="file">导入把脉箱快照<input id="jsonFiles" type="file" aria-label="导入把脉箱快照" accept=".json" multiple></label></div>
+    <p class="rule small">可选 1 份初诊或同时选 2 份前后快照，支持把脉箱 cdrive 1.0 JSON，每份上限 8 MiB。只读取容量、时间、设备一致性和目录统计。</p>
+  </div>
+  <p id="issue" role="alert"></p>
+</section>
+<section class="output" aria-live="polite">
+  <div class="top"><h2>义诊回复</h2><span id="badge" class="tag">离线预览</span></div>
+  <div class="bubble"><h3 id="headline">先找一条具体线索</h3><p id="answer">选一个示例，或填入自己的报错和容量。这里会给出第一步建议，并生成能发给机器人的短指令。</p></div>
+  <div id="warning" class="note" hidden></div>
+  <div class="actions" id="next" hidden><button id="inspect">继续看 C 盘</button></div>
+  <div class="rule" id="share" hidden>
+    <h3>可发给机器人的内容</h3>
+    <p class="small">在已接入的机器人私聊里逐条发送。页面不会替你发送。</p>
+    <div id="commands"></div><div id="notice" role="status"></div>
+  </div>
+  <div id="feedback" class="rule" hidden>
+    <h3>重试后怎么样了？</h3>
+    <div class="actions"><button id="solved">解决了</button><button id="pending">还没好，生成求助小结</button></div>
+    <div id="summary" hidden></div>
+  </div>
+</section>
+</div>
+<footer><span>本页不联网、不执行命令、不删除文件。请自行核实建议。</span><span>开始新问题前点“清空”</span></footer>
+<noscript>需要浏览器允许本地 JavaScript 才能运行。</noscript>
+</main>
+<script>/*CLINIC_SCRIPT*/</script>
+</body>
+</html>

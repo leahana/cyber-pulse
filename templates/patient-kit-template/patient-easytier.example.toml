@@ -1,0 +1,40 @@
+# 受助朋友端 EasyTier 配置模板（每次发给新朋友前必须修改以下 4 处占位符！）
+# 1. instance_id 必须为每个朋友重新生成独立 UUID（切勿直接复制主治端本机 UUID，否则节点冲突！）
+# 2. ipv4 必须固定分配（例如第 1 位朋友 .20、第 2 位 .30），并保持 dhcp = false 防撞 IP
+# 3. listeners 保持空数组 []（切勿填 0.0.0.0:1 等低位端口）
+# 4. 严禁添加 [[proxy_network]] 子网代理（两家路由器常同为 192.168.0.0/24 或 192.168.1.0/24，开子网代理必断网）
+
+instance_name = "<YOUR_EASYTIER_NETWORK_NAME>"
+instance_id = "<GENERATE_NEW_UUID_V4_PER_FRIEND>"
+hostname = "<FRIEND_ID>-pc"
+ipv4 = "10.188.188.20/24"
+dhcp = false
+dhcpv6 = false
+listeners = []
+
+[network_identity]
+network_name = "<YOUR_EASYTIER_NETWORK_NAME>"
+network_secret = "<YOUR_EASYTIER_NETWORK_SECRET>"
+
+[[peer]]
+uri = "<YOUR_PUBLIC_OR_SELF_HOSTED_RELAY_URI>"
+
+[flags]
+dev_name = ""
+enable_encryption = true
+enable_ipv6 = true
+latency_first = true
+enable_exit_node = false
+no_tun = false
+use_smoltcp = false
+relay_network_whitelist = "*"
+disable_p2p = false
+relay_all_peer_rpc = false
+disable_udp_hole_punching = false
+multi_thread = true
+bind_device = true
+enable_kcp_proxy = true
+disable_kcp_input = false
+proxy_forward_by_system = false
+accept_dns = false
+private_mode = false

@@ -1,0 +1,376 @@
+{
+  "version": "1.2.0",
+  "description": "赛博老中医 (cyber-pulse) 默认清理分级规则库与禁区清单（融合联机玩家与 AI 开发者实战沉淀）",
+  "guardrails": [
+    { "pattern": "^C:\\\\Windows\\\\Installer$", "label": "Windows Installer 缓存（卸载/修复依赖）" },
+    { "pattern": "^C:\\\\Windows\\\\WinSxS$", "label": "WinSxS 组件库（只能走 DISM，严禁手删）" },
+    { "pattern": "^C:\\\\Program Files\\\\WindowsApps$", "label": "微软商店应用（WindowsApps）" },
+    { "pattern": "^C:\\\\Program Files \\(x86\\)\\\\Microsoft$", "label": "Edge 与 WebView2 核心组件" },
+    { "pattern": "^C:\\\\ProgramData\\\\Package Cache$", "label": "VC++/.NET 修复安装源" },
+    { "pattern": "^C:\\\\ProgramData\\\\NVIDIA\\\\NGX$", "label": "DLSS / AI 模型在用组件" },
+    { "pattern": "^C:\\\\ProgramData\\\\LGHUB\\\\depots$", "label": "罗技 G HUB 当前运行体" },
+    { "pattern": "^C:\\\\Recovery$", "label": "WinRE 恢复环境" },
+    { "pattern": "^C:\\\\System Volume Information$", "label": "系统还原点（VSS）" },
+    { "pattern": "\\\\AppData\\\\Roaming\\\\Battle\\.net\\\\Overlay$", "label": "战网运行组件" },
+    { "pattern": "\\\\AppData\\\\Roaming\\\\XIVLauncherCN\\\\pluginConfigs$", "label": "FF14 启动器插件配置" },
+    { "pattern": "\\\\AppData\\\\Roaming\\\\Tencent\\\\(xwechat|WeChat)$", "label": "微信账号与配置目录（只能在软件内清缓存）" },
+    { "pattern": "\\\\(xwechat_files|WeChat Files)$", "label": "微信聊天记录与接收文件库（严禁手删，仅走微信存储空间管理）" },
+    { "pattern": "\\\\\\.ollama\\\\models$", "label": "Ollama 本地大模型权重库（禁手删底层 blobs，请用 ollama rm 管理）" },
+    { "pattern": "\\\\JianyingPro(\\\\User Data\\\\Projects\\\\com\\.lveditor\\.draft| Drafts)$", "label": "剪映视频工程草稿库（含剪辑时间线与元数据，禁当缓存清理）" },
+    { "pattern": "\\\\AppData\\\\Local\\\\(Docker\\\\wsl|Packages\\\\CanonicalGroupLimited[^\\\\]+\\\\LocalState)$", "label": "Docker / WSL2 虚拟磁盘数据目录（含容器卷与 Linux 环境，严禁直接删 vhdx）" }
+  ],
+  "rules": [
+    {
+      "id": "ubisoft-patch",
+      "tier": 1,
+      "pattern": "^C:\\\\ProgramData\\\\Ubisoft\\\\Ubisoft Game Launcher\\\\patch$",
+      "label": "育碧启动器历史补丁残留",
+      "action": "退出 Ubisoft Connect 后清空 patch 目录",
+      "prevention": ""
+    },
+    {
+      "id": "nvidia-ota-artifacts",
+      "tier": 1,
+      "pattern": "^C:\\\\ProgramData\\\\NVIDIA Corporation\\\\NVIDIA app\\\\UpdateFramework\\\\ota-artifacts$",
+      "label": "NVIDIA App 历史驱动/软件 OTA 包",
+      "action": "退出 NVIDIA App 后清空 ota-artifacts",
+      "prevention": ""
+    },
+    {
+      "id": "nvidia-downloader",
+      "tier": 1,
+      "pattern": "^C:\\\\ProgramData\\\\NVIDIA Corporation\\\\Downloader$",
+      "label": "NVIDIA 老版驱动下载包缓存",
+      "action": "清空目录内容",
+      "prevention": ""
+    },
+    {
+      "id": "drvpath-leftover",
+      "tier": 1,
+      "pattern": "^C:\\\\DrvPath$",
+      "label": "驱动工具遗留旧驱动安装包",
+      "action": "确认在用驱动正常后可整目录删除或移至数据盘",
+      "prevention": ""
+    },
+    {
+      "id": "lghub-cache",
+      "tier": 1,
+      "pattern": "^C:\\\\ProgramData\\\\LGHUB\\\\cache$",
+      "label": "罗技 G HUB 更新下载缓存（勿动同级 depots）",
+      "action": "退出 G HUB 后清空 cache",
+      "prevention": ""
+    },
+    {
+      "id": "google-crx-cache",
+      "tier": 1,
+      "pattern": "^C:\\\\Program Files \\(x86\\)\\\\Google\\\\GoogleUpdater\\\\crx_cache$",
+      "label": "Chrome 自动更新离线缓存",
+      "action": "清空目录内容",
+      "prevention": ""
+    },
+    {
+      "id": "user-temp",
+      "tier": 1,
+      "pattern": "\\\\AppData\\\\Local\\\\Temp$",
+      "label": "用户临时目录 Temp",
+      "action": "删除内容（占用中跳过）",
+      "prevention": ""
+    },
+    {
+      "id": "windows-temp",
+      "tier": 1,
+      "pattern": "^C:\\\\Windows\\\\Temp$",
+      "label": "系统临时目录 Windows\\Temp",
+      "action": "删除内容（占用中跳过）",
+      "prevention": ""
+    },
+    {
+      "id": "windows-update-dl",
+      "tier": 1,
+      "pattern": "^C:\\\\Windows\\\\SoftwareDistribution\\\\Download$",
+      "label": "Windows Update 下载缓存",
+      "action": "确认当前无正在安装的更新后，用系统存储感知或清空 Download",
+      "prevention": ""
+    },
+    {
+      "id": "electron-updaters",
+      "tier": 1,
+      "pattern": "\\\\AppData\\\\Local\\\\[^\\\\]+-updater$",
+      "label": "Electron 应用残留更新安装包",
+      "action": "关闭对应软件后删除更新缓存",
+      "prevention": ""
+    },
+    {
+      "id": "app-shell-cache",
+      "tier": 1,
+      "pattern": "\\\\AppData\\\\Local\\\\app_shell_cache_[^\\\\]+$",
+      "label": "桌面外壳旧缓存",
+      "action": "关闭对应软件后清理",
+      "prevention": ""
+    },
+    {
+      "id": "doubao-update",
+      "tier": 1,
+      "pattern": "\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\update\\\\update_download$",
+      "label": "豆包客户端更新包（勿动聊天数据）",
+      "action": "完全退出豆包后再删除",
+      "prevention": ""
+    },
+    {
+      "id": "sogoupdf-update",
+      "tier": 1,
+      "pattern": "\\\\AppData\\\\Local\\\\sogoupdf\\\\(ktool_update|update)$",
+      "label": "搜狗 PDF 更新包残留",
+      "action": "退出搜狗 PDF 后清空",
+      "prevention": ""
+    },
+    {
+      "id": "aliim-update",
+      "tier": 1,
+      "pattern": "\\\\AppData\\\\Roaming\\\\aliim\\\\Update\\\\0\\\\remote$",
+      "label": "阿里旺旺旧更新包",
+      "action": "确认软件未更新中后清理",
+      "prevention": ""
+    },
+    {
+      "id": "recycle-bin",
+      "tier": 1,
+      "pattern": "^C:\\\\\\$Recycle\\.Bin$",
+      "label": "C 盘回收站",
+      "action": "确认回收站内无误删文件后清空",
+      "prevention": ""
+    },
+    {
+      "id": "browser-updates-cache",
+      "tier": 1,
+      "pattern": "\\\\AppData\\\\Local\\\\(UC|Quark)\\\\User Data\\\\updates$",
+      "label": "UC / 夸克浏览器更新安装包残留",
+      "action": "确认浏览器未在更新中后清空 updates 目录",
+      "prevention": ""
+    },
+    {
+      "id": "nvidia-dxcache",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\NVIDIA\\\\DXCache$",
+      "label": "NVIDIA DirectX 着色器缓存",
+      "action": "退出游戏后清理（首次进游戏会重编着色器）",
+      "prevention": "清理后在 NVIDIA 控制面板 → 管理 3D 设置 → 着色器缓存大小设为 10 GB 防反弹"
+    },
+    {
+      "id": "d3d-scache",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\D3DSCache$",
+      "label": "Windows Direct3D 着色器缓存",
+      "action": "退出游戏后清理（占用跳过或重启后清）",
+      "prevention": "配合 NVIDIA 着色器上限 10 GB 防止回弹"
+    },
+    {
+      "id": "hogwarts-shader",
+      "tier": 2,
+      "pattern": "^C:\\\\ProgramData\\\\Hogwarts Legacy$",
+      "label": "霍格沃茨之遗着色器缓存",
+      "action": "已退坑可删 .ushaderprecache；在玩会重编",
+      "prevention": ""
+    },
+    {
+      "id": "borderlands3-shader",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\Borderlands 3\\\\Saved$",
+      "label": "无主之地 3 数据（仅可清 .ushaderprecache，勿删存档）",
+      "action": "只删 *.ushaderprecache，严禁整删 Saved",
+      "prevention": ""
+    },
+    {
+      "id": "nrc-shader",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\NRC\\\\Saved\\\\ProgramBinaryCache$",
+      "label": "NRC 游戏着色器二进制缓存",
+      "action": "退出游戏后按需清理",
+      "prevention": ""
+    },
+    {
+      "id": "ffxvi-shader",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\SquareEnix\\\\FINAL FANTASY XVI$",
+      "label": "最终幻想 16（仅可清 *.psol 着色器缓存）",
+      "action": "只删 *.psol，保留存档与配置",
+      "prevention": ""
+    },
+    {
+      "id": "b1-shader",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\b1\\\\Saved$",
+      "label": "《黑神话：悟空》数据（仅可清 *.ushaderprecache，勿删存档）",
+      "action": "只删 *.ushaderprecache，严禁整删 Saved",
+      "prevention": ""
+    },
+    {
+      "id": "wardogs-shader",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\Wardogs\\\\Saved$",
+      "label": "Wardogs 数据（仅可清 *.ushaderprecache，勿删存档）",
+      "action": "只删 *.ushaderprecache，严禁整删 Saved",
+      "prevention": ""
+    },
+    {
+      "id": "oopz-cache",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\oopz_cache$",
+      "label": "Oopz 语音客户端缓存",
+      "action": "建议在软件设置内点清理缓存",
+      "prevention": ""
+    },
+    {
+      "id": "browser-chrome",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\Google\\\\Chrome\\\\User Data$",
+      "label": "Chrome 用户数据（仅在浏览器内清缓存图片/文件）",
+      "action": "勿整删，浏览器设置内仅勾选「缓存的图片和文件」",
+      "prevention": ""
+    },
+    {
+      "id": "browser-quark",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\Quark$",
+      "label": "夸克浏览器数据（仅在软件内清缓存）",
+      "action": "软件设置内清缓存，保留书签与密码",
+      "prevention": ""
+    },
+    {
+      "id": "qq-roaming",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Roaming\\\\(QQ|QQEX)$",
+      "label": "QQ 数据（建议在 QQ 设置内清缓存）",
+      "action": "勿整删，保留聊天记录",
+      "prevention": ""
+    },
+    {
+      "id": "wps-roaming",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Roaming\\\\kingsoft\\\\wps$",
+      "label": "WPS 配置与历史备份（建议在软件内清理）",
+      "action": "勿整删，软件内清理缓存与旧备份",
+      "prevention": ""
+    },
+    {
+      "id": "cn-office-im-cache",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\(Lark|Feishu|DingTalk|WeMeet)\\\\Cache$",
+      "label": "飞书 / 钉钉 / 腾讯会议本地渲染缓存",
+      "action": "优先在对应软件设置内清理缓存，切勿删除聊天记录或会议录制库",
+      "prevention": ""
+    },
+    {
+      "id": "pip-cache",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\pip\\\\cache$",
+      "label": "pip 下载缓存",
+      "action": "可运行 pip cache purge 清理",
+      "prevention": ""
+    },
+    {
+      "id": "uv-cache",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\uv\\\\cache$",
+      "label": "Python uv 包下载与构建缓存",
+      "action": "可运行 uv cache prune 或 uv cache clean 清理",
+      "prevention": ""
+    },
+    {
+      "id": "npm-cache",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\npm-cache$",
+      "label": "npm 下载缓存",
+      "action": "可运行 npm cache clean --force 清理",
+      "prevention": ""
+    },
+    {
+      "id": "nuget-http-cache",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\NuGet\\\\v3-cache$",
+      "label": "NuGet HTTP 下载缓存（非全局 packages 库）",
+      "action": "可运行 dotnet nuget locals http-cache --clear 清理",
+      "prevention": ""
+    },
+    {
+      "id": "playwright-browsers",
+      "tier": 2,
+      "pattern": "\\\\AppData\\\\Local\\\\ms-playwright$",
+      "label": "Playwright 自动化浏览器内核缓存",
+      "action": "确认当前项目无需离线复用旧版浏览器内核后清理（需用时可重新 playwright install）",
+      "prevention": ""
+    },
+    {
+      "id": "crash-dumps",
+      "tier": 3,
+      "pattern": "\\\\AppData\\\\Local\\\\CrashDumps$",
+      "label": "应用崩溃转储文件（.dmp，排障期间应保留）",
+      "action": "近期存在程序闪退或仍在排障时请保留作为证据；确认无需分析后再由本人决定清理",
+      "prevention": ""
+    },
+    {
+      "id": "huggingface-hub",
+      "tier": 3,
+      "pattern": "\\\\\\.cache\\\\huggingface\\\\hub$",
+      "label": "Hugging Face 本地模型/数据集缓存（重下成本高）",
+      "action": "确认无离线推理需求后按模型子目录清理，切勿误删同级身份 token 文件",
+      "prevention": "可通过 HF_HOME 环境变量将大型模型库迁移至高速数据盘"
+    },
+    {
+      "id": "desktop-review",
+      "tier": 3,
+      "pattern": "^[A-Za-z]:\\\\Users\\\\[^\\\\]+\\\\Desktop$",
+      "label": "桌面目录（常混有便携启动器、游戏插件与冷归档，勿盲移）",
+      "action": "默认保留。先核查运行进程、硬编码插件路径与快捷方式，再按热/温/冷三温层与 mklink /J 分步无损治理",
+      "prevention": "日常临时文件集中放入 00_临时中转，防桌面再次膨胀"
+    },
+    {
+      "id": "downloads-review",
+      "tier": 3,
+      "pattern": "^[A-Za-z]:\\\\Users\\\\[^\\\\]+\\\\Downloads$",
+      "label": "默认或遗留下载目录（含个人文件与安装包）",
+      "action": "对照 User Shell Folders 真实下载盘逐项核对个人文件，切勿按时间批量一刀切删除",
+      "prevention": "迁移系统下载目录后留意写死旧路径的应用是否仍在新建文件"
+    },
+    {
+      "id": "browndust2",
+      "tier": 3,
+      "pattern": "\\\\AppData\\\\LocalLow\\\\Gamfs\\\\BrownDust II$",
+      "label": "《棕色尘埃 2》资源数据（需确认是否在玩）",
+      "action": "在玩保留；不玩卸载或迁至数据盘",
+      "prevention": ""
+    },
+    {
+      "id": "x-mod",
+      "tier": 3,
+      "pattern": "\\\\AppData\\\\Local\\\\X-mod$",
+      "label": "X-mod 模组/修改器压缩包（需本人确认）",
+      "action": "确认不需要历史包后再删或迁至数据盘",
+      "prevention": ""
+    },
+    {
+      "id": "aclos-highlight",
+      "tier": 3,
+      "pattern": "\\\\AppData\\\\ACLOS\\\\aclos-highlight$",
+      "label": "ACLOS 游戏精彩时刻自动录屏（需本人确认）",
+      "action": "确认无需留念后再删或迁至数据盘",
+      "prevention": "可在软件内关闭自动高光录屏或改存数据盘"
+    },
+    {
+      "id": "ccvoicehub-record",
+      "tier": 3,
+      "pattern": "\\\\AppData\\\\Roaming\\\\CCVoiceHub\\\\VideoRecord$",
+      "label": "CCVoiceHub 游戏自动录屏（需本人确认）",
+      "action": "确认无需留念后再删或迁至数据盘",
+      "prevention": "可在软件内把录屏目录改到数据盘"
+    },
+    {
+      "id": "thunder-network-pd",
+      "tier": 3,
+      "pattern": "^C:\\\\ProgramData\\\\Thunder Network$",
+      "label": "迅雷 ProgramData 残留（需确认是否还在用）",
+      "action": "确认无需保留下载任务配置后清理",
+      "prevention": ""
+    }
+  ]
+}

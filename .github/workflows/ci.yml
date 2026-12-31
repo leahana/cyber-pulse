@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  windows-verify:
+    name: Windows Read-Only Guardrails & Unit Tests
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify PowerShell 5.1 UTF-8 BOM + CRLF & AST syntax
+        shell: pwsh
+        run: python -B -X utf8 cyberbox.py kit check
+
+      - name: Build offline clinic HTML & AstrBot plugin archive
+        shell: pwsh
+        run: python -B -X utf8 -m clinic.build
+
+      - name: Check JavaScript syntax
+        shell: pwsh
+        run: |
+          node --check clinic/clinic.js
+          node --check clinic/test_browser.cjs
+
+      - name: Run clinic unit tests
+        shell: pwsh
+        run: python -B -X utf8 -m unittest -v clinic.test_clinic
+
+      - name: Run cyberbox unit & standalone privacy-gate tests
+        shell: pwsh
+        run: python -B -X utf8 -m unittest discover -s tests -v
+
+      - name: Verify offline sample analysis, diff & standalone pack
+        shell: pwsh
+        run: |
+          python -B -X utf8 cyberbox.py analyze samples/sample_before.json --out-dir dist/ci-demo
+          python -B -X utf8 cyberbox.py diff samples/sample_before.json samples/sample_after.json --out dist/ci-demo/diff.md
+          python -B -X utf8 cyberbox.py pack-local --no-desktop

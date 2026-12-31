@@ -1,0 +1,17 @@
+# Generated reports & snapshots (may contain real PC paths/usernames)
+reports/
+dist/
+
+# Host-local SSH/subnet profile override & private notes/kits (never commit or export)
+.cyberbox-host.json
+.local/
+kit/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Temp files
+*.tmp
+.DS_Store

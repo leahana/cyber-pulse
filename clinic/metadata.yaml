@@ -1,0 +1,6 @@
+name: astrbot_plugin_cyberclinic
+display_name: 赛博义诊
+desc: 私聊排查 Windows 报错、C 盘空间及复查，生成可转交的小结。无需模型和远程控制。
+version: "1.0.0"
+author: Cyberbox
+astrbot_version: ">=4.30.5,<5"
