@@ -69,11 +69,46 @@ public class DisplayRefreshProbe {
     [DllImport("user32.dll", CharSet = CharSet.Ansi)]
     public static extern bool EnumDisplaySettings(string lpszDeviceName, int iModeNum, ref DEVMODE lpDevMode);
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct POINT {
+        public int X;
+        public int Y;
+    }
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr MonitorFromPoint(POINT pt, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpiContext);
+
+    [DllImport("shcore.dll")]
+    public static extern int GetDpiForMonitor(IntPtr hmonitor, int dpiType, out uint dpiX, out uint dpiY);
+
+    public static int TryGetScalePctAt(int x, int y) {
+        try {
+            POINT pt = new POINT();
+            pt.X = x + 16;
+            pt.Y = y + 16;
+            IntPtr hMon = MonitorFromPoint(pt, 2); // MONITOR_DEFAULTTONEAREST = 2
+            if (hMon == IntPtr.Zero) return 0;
+            uint dx = 96;
+            uint dy = 96;
+            int hr = GetDpiForMonitor(hMon, 0, out dx, out dy); // MDT_EFFECTIVE_DPI = 0
+            if (hr != 0 || dx == 0) return 0;
+            return (int)Math.Round(dx * 100.0 / 96.0);
+        } catch {
+            return 0;
+        }
+    }
+
     public class ScreenInfo {
         public string DeviceName;
         public string AdapterName;
+        public int PosX;
+        public int PosY;
         public int Width;
         public int Height;
+        public int ScalePct;
         public int CurrentHz;
         public int MaxHzAtCurrentRes;
         public int MaxHzOverall;
@@ -81,42 +116,53 @@ public class DisplayRefreshProbe {
 
     public static List<ScreenInfo> QueryActiveScreens() {
         List<ScreenInfo> list = new List<ScreenInfo>();
-        uint idx = 0;
-        while (true) {
-            DISPLAY_DEVICE dd = new DISPLAY_DEVICE();
-            dd.cb = Marshal.SizeOf(typeof(DISPLAY_DEVICE));
-            if (!EnumDisplayDevices(null, idx, ref dd, 0)) break;
-            idx++;
-            // DISPLAY_DEVICE_ACTIVE = 0x1
-            if ((dd.StateFlags & 1) == 0) continue;
-
-            DEVMODE cur = new DEVMODE();
-            cur.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
-            if (!EnumDisplaySettings(dd.DeviceName, -1, ref cur)) continue;
-
-            int maxSameRes = cur.dmDisplayFrequency;
-            int maxAny = cur.dmDisplayFrequency;
-            int m = 0;
+        IntPtr oldCtx = IntPtr.Zero;
+        try { oldCtx = SetThreadDpiAwarenessContext(new IntPtr(-4)); } catch {}
+        try {
+            uint idx = 0;
             while (true) {
-                DEVMODE dm = new DEVMODE();
-                dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
-                if (!EnumDisplaySettings(dd.DeviceName, m, ref dm)) break;
-                m++;
-                if (dm.dmDisplayFrequency > maxAny) maxAny = dm.dmDisplayFrequency;
-                if (dm.dmPelsWidth == cur.dmPelsWidth && dm.dmPelsHeight == cur.dmPelsHeight) {
-                    if (dm.dmDisplayFrequency > maxSameRes) maxSameRes = dm.dmDisplayFrequency;
-                }
-            }
+                DISPLAY_DEVICE dd = new DISPLAY_DEVICE();
+                dd.cb = Marshal.SizeOf(typeof(DISPLAY_DEVICE));
+                if (!EnumDisplayDevices(null, idx, ref dd, 0)) break;
+                idx++;
+                // DISPLAY_DEVICE_ACTIVE = 0x1
+                if ((dd.StateFlags & 1) == 0) continue;
 
-            ScreenInfo info = new ScreenInfo();
-            info.DeviceName = dd.DeviceName;
-            info.AdapterName = dd.DeviceString;
-            info.Width = cur.dmPelsWidth;
-            info.Height = cur.dmPelsHeight;
-            info.CurrentHz = cur.dmDisplayFrequency;
-            info.MaxHzAtCurrentRes = maxSameRes;
-            info.MaxHzOverall = maxAny;
-            list.Add(info);
+                DEVMODE cur = new DEVMODE();
+                cur.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+                if (!EnumDisplaySettings(dd.DeviceName, -1, ref cur)) continue;
+
+                int maxSameRes = cur.dmDisplayFrequency;
+                int maxAny = cur.dmDisplayFrequency;
+                int m = 0;
+                while (true) {
+                    DEVMODE dm = new DEVMODE();
+                    dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+                    if (!EnumDisplaySettings(dd.DeviceName, m, ref dm)) break;
+                    m++;
+                    if (dm.dmDisplayFrequency > maxAny) maxAny = dm.dmDisplayFrequency;
+                    if (dm.dmPelsWidth == cur.dmPelsWidth && dm.dmPelsHeight == cur.dmPelsHeight) {
+                        if (dm.dmDisplayFrequency > maxSameRes) maxSameRes = dm.dmDisplayFrequency;
+                    }
+                }
+
+                ScreenInfo info = new ScreenInfo();
+                info.DeviceName = dd.DeviceName;
+                info.AdapterName = dd.DeviceString;
+                info.PosX = cur.dmPositionX;
+                info.PosY = cur.dmPositionY;
+                info.Width = cur.dmPelsWidth;
+                info.Height = cur.dmPelsHeight;
+                info.ScalePct = TryGetScalePctAt(cur.dmPositionX, cur.dmPositionY);
+                info.CurrentHz = cur.dmDisplayFrequency;
+                info.MaxHzAtCurrentRes = maxSameRes;
+                info.MaxHzOverall = maxAny;
+                list.Add(info);
+            }
+        } finally {
+            if (oldCtx != IntPtr.Zero) {
+                try { SetThreadDpiAwarenessContext(oldCtx); } catch {}
+            }
         }
         return list;
     }
@@ -332,8 +378,11 @@ try {
         $so = New-Object System.Collections.Specialized.OrderedDictionary
         $so['device_name']            = [string]$sc.DeviceName
         $so['adapter_name']           = [string]$sc.AdapterName
+        $so['pos_x']                  = [int]$sc.PosX
+        $so['pos_y']                  = [int]$sc.PosY
         $so['width']                  = [int]$sc.Width
         $so['height']                 = [int]$sc.Height
+        $so['scale_pct']              = [int]$sc.ScalePct
         $so['current_hz']             = [int]$sc.CurrentHz
         $so['max_hz_at_current_res']  = [int]$sc.MaxHzAtCurrentRes
         $so['max_hz_overall']         = [int]$sc.MaxHzOverall
@@ -369,6 +418,33 @@ $displayGpu['gamedvr_enabled']      = if ($gcsReg -and $null -ne $gcsReg.GameDVR
 $displayGpu['app_capture_enabled']  = if ($dvrReg -and $null -ne $dvrReg.AppCaptureEnabled) { [int]$dvrReg.AppCaptureEnabled } else { $null }
 $displayGpu['bg_recording_enabled'] = if ($dvrReg -and $null -ne $dvrReg.HistoricalCaptureEnabled) { [int]$dvrReg.HistoricalCaptureEnabled } else { $null }
 $displayGpu['auto_game_mode']       = if ($gmReg -and $null -ne $gmReg.AutoGameModeEnabled) { [int]$gmReg.AutoGameModeEnabled } else { $null }
+
+# Read-only NVIDIA DXCache consistency check (detects orphaned locked .nvph headers after online deletion)
+$dxCacheInfo = New-Object System.Collections.Specialized.OrderedDictionary
+$dxCacheDir = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'NVIDIA\DXCache' } else { '' }
+if ($dxCacheDir -and (Test-Path -LiteralPath $dxCacheDir)) {
+    $dirItem = Get-Item -LiteralPath $dxCacheDir -Force -ErrorAction SilentlyContinue
+    $dxFiles = @(Get-ChildItem -LiteralPath $dxCacheDir -File -Force -ErrorAction SilentlyContinue)
+    $nvphCnt = @($dxFiles | Where-Object { $_.Extension -ieq '.nvph' }).Count
+    $binTocCnt = @($dxFiles | Where-Object { $_.Extension -in @('.bin', '.nvbin', '.toc') }).Count
+    $slabCnt = @($dxFiles | Where-Object { $_.Length -gt 1048576 }).Count
+    $totBytes = ($dxFiles | Measure-Object Length -Sum).Sum
+    $maxFileTime = if ($dxFiles.Count -gt 0) { ($dxFiles | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime } else { $null }
+    $dirAfterBoot = [bool]($dirItem -and $os.LastBootUpTime -and ($dirItem.LastWriteTime -gt $os.LastBootUpTime))
+    $dirNewerThanFiles = [bool]($dirItem -and $maxFileTime -and (($dirItem.LastWriteTime - $maxFileTime).TotalSeconds -gt 2))
+
+    $dxCacheInfo['exists']                 = $true
+    $dxCacheInfo['total_files']            = [int]$dxFiles.Count
+    $dxCacheInfo['nvph_count']             = [int]$nvphCnt
+    $dxCacheInfo['bin_toc_count']          = [int]$binTocCnt
+    $dxCacheInfo['large_slab_count']       = [int]$slabCnt
+    $dxCacheInfo['total_mb']               = if ($totBytes) { [math]::Round($totBytes / 1MB, 2) } else { 0.0 }
+    $dxCacheInfo['dir_modified_after_boot']= $dirAfterBoot
+    $dxCacheInfo['dir_newer_than_files']   = $dirNewerThanFiles
+} else {
+    $dxCacheInfo['exists'] = $false
+}
+$displayGpu['nvidia_dxcache'] = $dxCacheInfo
 
 # ============================================================================
 # 4. VBS / HVCI (Memory Integrity), Antivirus Conflict & Heavy Background Apps
@@ -411,7 +487,7 @@ $allProcs | Sort-Object HandleCount -Descending | Select-Object -First 8 | ForEa
     $topHandles.Add($ho)
 }
 
-$bloatRegex = '^(ArmouryCrate.*|Asus.*Service|Razer.*|RzSynapse.*|lghub.*|iCUE.*| wallpaper32|wallpaper64|360Tray|360sd|360rp|QQPCRTP|QQPCTray|HipsDaemon|HipsTray|OneDrive|BaiduNetdisk.*|Quark.*|CompatTelRunner|TiWorker|SearchIndexer|GameViewer.*|SunloginClient.*)$'
+$bloatRegex = '^(ArmouryCrate.*|Asus.*Service|Razer.*|RzSynapse.*|lghub.*|iCUE.*|wallpaper32|wallpaper64|360Tray|360sd|360rp|QQPCRTP|QQPCTray|HipsDaemon|HipsTray|OneDrive|BaiduNetdisk.*|Quark.*|CompatTelRunner|TiWorker|SearchIndexer|GameViewer.*|SunloginClient.*|ToDesk.*|Parsec.*)$'
 $flaggedRunning = New-Object System.Collections.Generic.List[object]
 $allProcs | Where-Object { $_.ProcessName -match $bloatRegex } | Group-Object ProcessName | ForEach-Object {
     $ramSum = ($_.Group | Measure-Object WorkingSet64 -Sum).Sum

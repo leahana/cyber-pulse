@@ -55,6 +55,8 @@ class ClinicTests(unittest.TestCase):
             ("未安装音频输出设备", "audio-endpoint"),
             ("USB 控制器资源不足", "usb-resource"),
             ("设备描述符请求失败", "usb-enum"),
+            ("窗口局部黑屏", "display-shader-cursor"),
+            ("鼠标移到副屏直接消失", "display-shader-cursor"),
         ]:
             with self.subTest(case=case):
                 self.assertEqual(classify(case), (expected,))

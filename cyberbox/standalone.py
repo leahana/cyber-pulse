@@ -75,6 +75,7 @@ STANDALONE_AGENTS_MD = """# 赛博老中医 · cyber-pulse（Agent CLI 望闻问
 | 「音量明明开着，显示器 / 音响突然没声音了」 | **真正发声的音响线插在哪（显示器背面 3.5mm 还是主机）？** | `audio --meter` 3 秒峰值定界（系统已播 vs 下游没响）→ 查显示器规格（有无内置喇叭）与 OSD 音量/静音 | 剧本 E (`audio --meter`) |
 | 「无线耳机爆音断连 / 插桌面拓展台亮灯却不认」 | 接收器经过拓展台或 C转A 转接头了吗？旁边有鼠标接收器吗？ | `audio` 查 USB 父子拓扑与 `ProblemCode`/`RetryCount` → 排查拓展台**纯充电口**、分控开关、单面转接头翻转 180°、Single-TT 单声卡上限与 2.4GHz 间距 | 剧本 F (`audio`) |
 | 「桌面/下载目录塞了四十多个 G，里面有启动器不敢动」 | 桌面上有哪些平时直接点开玩的游戏或便携工具？ | 核查运行进程、插件 JSON 硬编码路径与 `.lnk` → 全盘水位勘察 → 热/温/冷三温层无损校验复制 + `mklink /J` + `00_临时中转` 防复胖 | 剧本 G (`quick` + `scan`) |
+| 「刚清完 C 盘着色器，窗口局部黑屏、鼠标移到副屏直接消失」 | 清理 `DXCache` 后还没重启电脑吗？后台驻留了远控串流软件吗？ | `perf` 检测 `DXCache` 残留孤立 `.nvph` 索引失步 + 双屏异构 Hz/DPI 缩放 + `GameViewer`/远控光标钩子 → `Win+Ctrl+Shift+B` 热重置驱动，再重启电脑彻底释放旧句柄 | 剧本 H (`perf`) |
 
 ### 2. 对普通用户说人话（双层脉案输出）
 - **前三句先给人话结论**：① 头号可疑病灶是什么（标明 `[已确认]` / `[高度怀疑]` / `[待验证]`）；② 实测帮他排除了哪些冤案（标明 `[已排除]`）；③ 下一步最安全的单变量验证动作。首次回复最多聚焦 **Top 3** 发现，技术指标放进独立证据表。
@@ -162,7 +163,7 @@ STANDALONE_README_MD = """# 🩺 赛博老中医 · cyber-pulse（本地 Agent C
 请完整阅读 AGENTS.md 和 docs/REMOTE-CLINIC-GUIDE.md，带我在本机从零生成属于我自己的远程义诊 SSH 密钥、分层配置和受助端临时协助包（render-patient-kit），准备帮我的朋友远程做只读体检。
 ```
 
-- **七大联机救火剧本（卡顿 / C盘护栏 / 蓝屏转储 / 游戏代理分流 / 显示器失声 / 无线耳机与拓展台 / 桌面无损瘦身）**：见 [`docs/REMOTE-CLINIC-GUIDE.md`](docs/REMOTE-CLINIC-GUIDE.md)
+- **八大联机救火剧本（卡顿 / C盘护栏 / 蓝屏转储 / 游戏代理分流 / 显示器失声 / 无线耳机与拓展台 / 桌面无损瘦身 / 着色器清理后黑屏与副屏光标消失）**：见 [`docs/REMOTE-CLINIC-GUIDE.md`](docs/REMOTE-CLINIC-GUIDE.md)
 - **受助端空白协助包与 EasyTier 防撞模板**：见 `templates/patient-kit-template/`
 """
 

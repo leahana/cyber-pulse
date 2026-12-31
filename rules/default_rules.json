@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "赛博老中医 (cyber-pulse) 默认清理分级规则库与禁区清单（融合联机玩家与 AI 开发者实战沉淀）",
   "guardrails": [
     { "pattern": "^C:\\\\Windows\\\\Installer$", "label": "Windows Installer 缓存（卸载/修复依赖）" },
@@ -152,16 +152,16 @@
       "id": "nvidia-dxcache",
       "tier": 2,
       "pattern": "\\\\AppData\\\\Local\\\\NVIDIA\\\\DXCache$",
-      "label": "NVIDIA DirectX 着色器缓存",
-      "action": "退出游戏后清理（首次进游戏会重编着色器）",
-      "prevention": "清理后在 NVIDIA 控制面板 → 管理 3D 设置 → 着色器缓存大小设为 10 GB 防反弹"
+      "label": "NVIDIA DirectX 着色器缓存（清完务必重启释放常驻 .nvph 句柄）",
+      "action": "退出游戏后清理（被 dwm/explorer/NVIDIA Overlay 占用的 .nvph 跳过），清完【必须立即重启一次电脑】（或先按 Win+Ctrl+Shift+B 热重置显卡层），防止孤立 .nvph 索引失步引发窗口发黑或副屏鼠标消失",
+      "prevention": "清理后在 NVIDIA 控制面板 → 管理 3D 设置 → 着色器缓存大小设为 10 GB 防无限膨胀"
     },
     {
       "id": "d3d-scache",
       "tier": 2,
       "pattern": "\\\\AppData\\\\Local\\\\D3DSCache$",
-      "label": "Windows Direct3D 着色器缓存",
-      "action": "退出游戏后清理（占用跳过或重启后清）",
+      "label": "Windows Direct3D 着色器缓存（清完建议一并重启）",
+      "action": "退出游戏后清理（占用项跳过），与 DXCache 一并清理后立即重启电脑重建完整桌面合成缓存",
       "prevention": "配合 NVIDIA 着色器上限 10 GB 防止回弹"
     },
     {

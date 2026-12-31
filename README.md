@@ -51,19 +51,20 @@ flowchart LR
 
 ---
 
-## 二、七大联机救火医案版图
+## 二、八大联机救火医案版图
 
-> `A～F` 均已配备自动化只读采集载荷与确定性分析器；`E～G` 同时在 [`docs/REMOTE-CLINIC-GUIDE.md`](docs/REMOTE-CLINIC-GUIDE.md) 中沉淀了需要受助朋友配合核对物理接线的完整问诊剧本。
+> `A～F` 与 `H` 均已配备自动化只读采集载荷与确定性分析器；`E～H` 同时在 [`docs/REMOTE-CLINIC-GUIDE.md`](docs/REMOTE-CLINIC-GUIDE.md) 中沉淀了完整问诊与恢复剧本。
 
 | 医案 | 朋友的原话 | 老中医实际核查的证据链 | 入口命令 / 剧本 |
 |---|---|---|---|
 | **A · 高配电脑假性卡顿** | 「配置比你还高，怎么进游戏就掉帧？」 | 电源滑块、`99%` 睿频锁、`60Hz` 刷新率错配、`pagefile` 落 HDD、提交内存上限、死代理端口、`disk 129/153` | `local perf` / [剧本 A](docs/REMOTE-CLINIC-GUIDE.md) |
-| **B · C 盘爆红清理监护** | 「C 盘红了，哪些能删不伤存档？」 | 显卡/虚幻着色器、启动器补丁、非在用旧版 `DriverStore`、16 项禁区保护、`before/after diff` 校验 | `local scan` + `diff` / [剧本 B](docs/REMOTE-CLINIC-GUIDE.md) |
+| **B · C 盘爆红清理监护** | 「C 盘红了，哪些能删不伤存档？」 | 显卡/虚幻着色器（含清后必重启防失步）、启动器补丁、非在用旧版 `DriverStore`、16 项禁区保护、`before/after diff` 校验 | `local scan` + `diff` / [剧本 B](docs/REMOTE-CLINIC-GUIDE.md) |
 | **C · 疑难蓝屏定性** | 「又蓝了，每次报错代码还不一样！」 | `BugCheck 1001` 与 `Minidump` 栈模块分布（固定第三方 `.sys` vs 跨存储/图形/内存随机炸指向内存 XMP 不稳） | `local quick` / [剧本 C](docs/REMOTE-CLINIC-GUIDE.md) |
 | **D · 网游与代理打架** | 「开代理游戏能上，TTS 语音却哑了！」 | 先查插件本地音频缓存排除“假网络故障”，再按序配置 Clash 增量分流（Steam 下载与游戏进程直连，插件源前置代理） | `local audio` / [剧本 D](docs/REMOTE-CLINIC-GUIDE.md) |
 | **E · 显示器/音响失声** | 「音量明明开着，音响怎么突然没声？」 | `audio --meter` 实时峰值区分“系统未播出 vs 下游硬件未响”、无内置喇叭显示器背面 3.5mm 外接音响问诊、OSD/DDC 静音 | `local audio --meter` / [剧本 E](docs/REMOTE-CLINIC-GUIDE.md) |
 | **F · 无线耳机与拓展台** | 「耳机爆音断连，插拓展台亮灯却不认！」 | USB 父子拓扑、2.4GHz 鼠标/USB 3.0 射频隔离、Single-TT 集线器单声卡带宽上限、**拓展台纯供电口 vs 数据口**、C转A 翻转 180° | `local audio` / [剧本 F](docs/REMOTE-CLINIC-GUIDE.md) |
 | **G · 桌面重资产瘦身** | 「桌面四十多个 G，有游戏插件不敢动！」 | 拆解桌面四重冲突角色、核查运行进程与插件硬编码 JSON、全盘水位热/温/冷三层无损校验搬迁、`mklink /J` 与 `00_临时中转` 防复胖 | `local quick` + `scan` / [剧本 G](docs/REMOTE-CLINIC-GUIDE.md) |
+| **H · 窗口发黑与副屏无鼠标** | 「刚清完 C 盘，窗口变黑、鼠标移到副屏没了！」 | `DXCache` 在线清理后常驻进程锁死孤立 `.nvph` 索引与已删数据失步 + 异构刷新率/DPI 双屏 MPO 光标层失效 + 远控串流钩子驻留 | `local perf` / [剧本 H](docs/REMOTE-CLINIC-GUIDE.md) |
 
 ---
 
@@ -100,7 +101,7 @@ python -X utf8 cyberbox.py diff <清理前-cdrive.json> <清理后-cdrive.json>
 ```powershell
 python -X utf8 cyberbox.py pack-local
 ```
-自动通过隐私门禁与解压自检，在 `dist/` 与桌面生成 `cyber-pulse-local-v1.2.0.zip`（自带四诊 `AGENTS.md`、离线 `cyberclinic.html` 与远程自举模板）。
+自动通过隐私门禁与解压自检，在 `dist/` 与桌面生成 `cyber-pulse-local-v1.2.1.zip`（自带四诊 `AGENTS.md`、离线 `cyberclinic.html` 与远程自举模板）。
 
 ### 模式 L3：隔空“悬丝诊脉”（EasyTier + 临时限定子网 OpenSSH）
 
@@ -152,7 +153,7 @@ cyber-pulse/
 ├── rules/default_rules.json   # 16 类硬禁区 + 44 条实战三级清理规则库
 ├── clinic/                    # 零外联离线分诊单页 HTML 生成器与 AstrBot 私聊插件
 ├── templates/                 # 受助端临时 OpenSSH 空白协助包与防撞 EasyTier 配置模板
-├── docs/REMOTE-CLINIC-GUIDE.md# 远程自举避坑手册与 A～G 七大实战排障剧本
+├── docs/REMOTE-CLINIC-GUIDE.md# 远程自举避坑手册与 A～H 八大实战排障剧本
 ├── samples/ & tests/          # 脱敏合成样例与自动化单元测试
 ├── SECURITY.md / CONTRIBUTING.md / ROADMAP.md / LICENSE
 ```

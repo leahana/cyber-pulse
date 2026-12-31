@@ -405,6 +405,67 @@ def analyze_perf_snapshot(snapshot: Dict[str, Any]) -> Dict[str, Any]:
             "若不需要自动回放录屏，可在「设置 → 游戏 → 摄像（Captures）」关闭后台录制。",
         )
 
+    # 3b. NVIDIA DXCache orphaned locked .nvph detection after online cleanup
+    dxc = display.get("nvidia_dxcache") or {}
+    if dxc.get("exists"):
+        nvph_cnt = int(dxc.get("nvph_count") or 0)
+        bin_cnt = int(dxc.get("bin_toc_count") or 0)
+        slab_cnt = int(dxc.get("large_slab_count") or 0)
+        tot_mb = float(dxc.get("total_mb") or 0.0)
+        if (
+            nvph_cnt > 0
+            and bin_cnt == 0
+            and slab_cnt == 0
+            and (bool(dxc.get("dir_newer_than_files")) or (bool(dxc.get("dir_modified_after_boot")) and tot_mb < 16.0))
+        ):
+            add_finding(
+                "dxcache-orphaned-after-online-clean",
+                "HIGH",
+                "显示与显卡设置",
+                "NVIDIA DXCache 在线清理后残留孤立 .nvph 索引句柄，着色器数据已失步！",
+                f"DXCache 仅存 {nvph_cnt} 个被锁 .nvph 索引头（共 {tot_mb:.2f} MB），>1MB 着色器数据块=0，且目录在本轮开机后发生过删除但尚未重启",
+                "dwm.exe、explorer.exe、NVIDIA Overlay 及浏览器/QQ 等常驻进程内存仍攥着旧 .nvph 索引句柄；在线删空数据块后，窗口重绘与双屏 MPO 光标合成按旧索引读取失败，会导致窗口局部/整块黑屏及副屏鼠标光标直接消失。",
+                "① 先按 Win + Ctrl + Shift + B（2 秒热重置显卡驱动与 DWM 双屏硬件光标层）；② 若仍有窗口发黑或副屏无鼠标，直接【重启一次电脑】释放常驻进程旧句柄，开机后驱动会自动从零重建配对缓存（100% 根治）。",
+            )
+
+    # 3c. Mixed Multi-Monitor (different Hz / DPI scale) + Remote Capture Cursor Hook correlation
+    if len(screens) >= 2:
+        hz_vals = {int(s.get("current_hz") or 0) for s in screens if int(s.get("current_hz") or 0) > 0}
+        scale_vals = {int(s.get("scale_pct") or 0) for s in screens if int(s.get("scale_pct") or 0) > 0}
+        is_mixed_hz = len(hz_vals) >= 2
+        is_mixed_dpi = len(scale_vals) >= 2
+        remote_hook_names = ("gameviewer", "sunlogin", "todesk", "parsec")
+        active_remote_hooks = [
+            str(s.get("name"))
+            for s in (sec.get("flagged_background_suites") or [])
+            if any(rk in str(s.get("name", "")).lower() for rk in remote_hook_names)
+        ]
+        if (is_mixed_hz or is_mixed_dpi) and active_remote_hooks:
+            scr_desc = " + ".join(
+                f"{s.get('device_name')}[{s.get('width')}x{s.get('height')}@{s.get('current_hz')}Hz"
+                + (f"/{s.get('scale_pct')}%缩放" if int(s.get("scale_pct") or 0) > 0 else "")
+                + "]"
+                for s in screens
+            )
+            add_finding(
+                "mixed-multimon-remote-cursor-hook",
+                "MEDIUM",
+                "显示与显卡设置",
+                "异构双屏（不同刷新率/DPI 缩放）叠加后台远程串流光标钩子驻留",
+                f"{scr_desc}；后台驻留远控/串流进程: {', '.join(active_remote_hooks)}",
+                "主副屏刷新率或 DPI 缩放不一致时，副屏鼠标依赖 dwm.exe 与显卡 MPO 多平面叠加管线实时缩放合成；后台驻留的远程串流屏幕捕获/光标钩子（如 UU 远程 GameViewer 等）在 DWM 图层重绘或清缓存后极易触发『鼠标移入副屏图标直接消失』或合成掉帧。",
+                "若副屏看不到鼠标或跨屏顿挫：先彻底退出后台驻留的远程串流客户端，再按 Win + Ctrl + Shift + B 重建 DWM 双屏硬件光标层（若刚清理过 DXCache 请重启电脑）。",
+            )
+        elif is_mixed_dpi or is_mixed_hz:
+            scr_desc = " / ".join(
+                f"{s.get('width')}x{s.get('height')}@{s.get('current_hz')}Hz"
+                + (f"({s.get('scale_pct')}%)" if int(s.get("scale_pct") or 0) > 0 else "")
+                for s in screens
+            )
+            notes.append(
+                f"当前为多屏异构显示配置（{scr_desc}）：副屏光标与窗口跨屏依赖 DWM + MPO 着色器合成。若日后遇到副屏鼠标隐身或局部黑块，优先按 Win + Ctrl + Shift + B 重置显卡显示层，且清理显卡着色器缓存后务必重启电脑。"
+            )
+
     hags = display.get("hags_hw_sch_mode")
     mpo = display.get("mpo_overlay_test_mode")
     notes.append(
@@ -629,15 +690,16 @@ def render_perf_report(snapshot: Dict[str, Any], analysis: Dict[str, Any]) -> st
         lines.extend(
             [
                 "",
-                "### 2. 活动显示器与刷新率",
+                "### 2. 活动显示器与刷新率 / DPI 缩放",
                 "",
-                "| 显示器 | 输出显卡 | 分辨率 | 当前刷新率 | 当前分辨率最高支持 |",
-                "| --- | --- | --- | ---: | ---: |",
+                "| 显示器 | 输出显卡 | 分辨率 | DPI 缩放 | 当前刷新率 | 当前分辨率最高支持 |",
+                "| --- | --- | --- | ---: | ---: | ---: |",
             ]
         )
         for s in screens:
+            sc_pct = f"{s.get('scale_pct')}%" if int(s.get("scale_pct") or 0) > 0 else "—"
             lines.append(
-                f"| `{s.get('device_name')}` | {s.get('adapter_name')} | {s.get('width')}x{s.get('height')} | **{s.get('current_hz')} Hz** | {s.get('max_hz_at_current_res')} Hz |"
+                f"| `{s.get('device_name')}` | {s.get('adapter_name')} | {s.get('width')}x{s.get('height')} | {sc_pct} | **{s.get('current_hz')} Hz** | {s.get('max_hz_at_current_res')} Hz |"
             )
 
     top_cpu = sec.get("top_cpu_procs") or []

@@ -294,8 +294,75 @@ class PerfAndStandaloneTests(unittest.TestCase):
         rules_data = json.loads((REPO_ROOT / "rules" / "default_rules.json").read_text(encoding="utf-8"))
         by_id = {r["id"]: r for r in rules_data["rules"]}
         self.assertEqual(by_id["crash-dumps"]["tier"], 3)
+        self.assertIn("Win+Ctrl+Shift+B", by_id["nvidia-dxcache"]["action"])
         for expected_id in ("uv-cache", "playwright-browsers", "huggingface-hub", "desktop-review", "downloads-review"):
             self.assertIn(expected_id, by_id)
+
+    def test_dxcache_orphaned_nvph_and_mixed_multimon_remote_cursor_hook(self) -> None:
+        # 1. Healthy DXCache with >1MB shader slabs must NOT false-positive
+        healthy = _base_perf_snapshot()
+        healthy["display_gpu"]["nvidia_dxcache"] = {
+            "exists": True,
+            "total_files": 143,
+            "nvph_count": 143,
+            "bin_toc_count": 0,
+            "large_slab_count": 9,
+            "total_mb": 1144.08,
+            "dir_modified_after_boot": True,
+            "dir_newer_than_files": False,
+        }
+        res_ok = analyze_perf_snapshot(healthy)
+        self.assertEqual(res_ok["findings"], [])
+
+        # 2. Online-deleted DXCache leaving only locked small .nvph headers + mixed dual screen + GameViewer hook
+        broken = _base_perf_snapshot()
+        broken["display_gpu"]["screens"] = [
+            {
+                "device_name": "\\\\.\\DISPLAY1",
+                "adapter_name": "NVIDIA GeForce RTX",
+                "pos_x": 0,
+                "pos_y": 0,
+                "width": 2560,
+                "height": 1440,
+                "scale_pct": 100,
+                "current_hz": 144,
+                "max_hz_at_current_res": 144,
+                "max_hz_overall": 144,
+            },
+            {
+                "device_name": "\\\\.\\DISPLAY2",
+                "adapter_name": "NVIDIA GeForce RTX",
+                "pos_x": 2560,
+                "pos_y": 0,
+                "width": 2560,
+                "height": 1440,
+                "scale_pct": 125,
+                "current_hz": 59,
+                "max_hz_at_current_res": 60,
+                "max_hz_overall": 60,
+            },
+        ]
+        broken["display_gpu"]["nvidia_dxcache"] = {
+            "exists": True,
+            "total_files": 36,
+            "nvph_count": 36,
+            "bin_toc_count": 0,
+            "large_slab_count": 0,
+            "total_mb": 2.25,
+            "dir_modified_after_boot": True,
+            "dir_newer_than_files": True,
+        }
+        broken["security_bg"]["flagged_background_suites"] = [
+            {"name": "GameViewer", "count": 2, "ram_mb": 145.0, "cpu_s": 18.4}
+        ]
+
+        res_bad = analyze_perf_snapshot(broken)
+        bad_ids = {f["id"] for f in res_bad["findings"]}
+        self.assertIn("dxcache-orphaned-after-online-clean", bad_ids)
+        self.assertIn("mixed-multimon-remote-cursor-hook", bad_ids)
+        md = render_perf_report(broken, res_bad)
+        self.assertIn("Win + Ctrl + Shift + B", md)
+        self.assertIn("125%", md)
 
     def test_standalone_pack_is_sanitized_and_supports_remote_kit_bootstrap(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

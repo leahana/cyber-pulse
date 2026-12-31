@@ -1,4 +1,4 @@
-# 赛博老中医 (cyber-pulse) · 亲友远程悬丝诊脉自举与七大实战排障剧本
+# 赛博老中医 (cyber-pulse) · 亲友远程悬丝诊脉自举与八大实战排障剧本
 
 本手册面向**主治端（协助者）本机的智能体（`Codex` / `Claude Code` / `Antigravity` / `agy-cli`）**。当你的主人希望通过 **EasyTier + 临时限定子网 OpenSSH** 隔空帮联机开黑的朋友做 Windows 电脑只读体检、假性卡顿排障、音频/无线外设排障、C 盘与桌面瘦身监护或游戏网络诊断时，请严格按本手册从零生成**属于你主人自己的独立密钥与组网配置**，并避开以下所有已在实战中踩过的深坑。
 
@@ -105,7 +105,7 @@ python -X utf8 cyberbox.py render-patient-kit `
 
 ---
 
-## 四、七大高频远程义诊实战剧本（A～G 证据驱动）
+## 四、八大高频远程义诊实战剧本（A～H 证据驱动）
 
 ### 剧本 A：高配电脑日常卡顿 / “内存够用但总觉得哪里设置不对”
 1. 执行：`python -X utf8 cyberbox.py perf <friend-id>` 与 `python -X utf8 cyberbox.py quick <friend-id>`。
@@ -121,7 +121,7 @@ python -X utf8 cyberbox.py render-patient-kit `
 1. 执行：`python -X utf8 cyberbox.py scan <friend-id> --skip-dism`（单遍 C# 扫描自动跳过 `ReparsePoint` 防止目录联接循环统计）。
 2. 先看 `User Shell Folders`、`pagefile.sys`、`hiberfil.sys`，避免对已迁往其他盘的目录提无效建议。
 3. 重点抓普通清理工具易漏的**玩家与 AI 开发者隐藏大头**（同时严守 16 类禁区）：
-   - 显卡与 DirectX 着色器（`AppData\Local\NVIDIA\DXCache` + `D3DSCache`；清完提醒在显卡控制面板将着色器缓存上限设为 `10 GB` 防反弹）；
+   - 显卡与 DirectX 着色器（`AppData\Local\NVIDIA\DXCache` + `D3DSCache`；**关键收尾铁律：在线清理跳过占用文件后，必须提醒受助者【立即重启一次电脑】（或至少先按 `Win+Ctrl+Shift+B` 热重置显卡层）**，否则 `dwm.exe` / `NVIDIA Overlay` 锁住的旧 `.nvph` 索引与已删数据失步会导致窗口发黑与副屏鼠标消失！重启后可在显卡控制面板将着色器缓存上限设为 `10 GB` 防反弹）；
    - `DriverStore` 历史旧版非在用显卡/声卡驱动（**只能对报告标注 `in_use=false` 的旧包用 `pnputil /delete-driver oemXX.inf` 且严禁加 `/force`，绝不可手删 `FileRepository`**）；
    - 启动器/更新包与开发缓存（`Ubisoft\...\patch`、`NVIDIA app\...\ota-artifacts`、`LGHUB\cache`［**严禁动同级 `depots`**］、`uv\cache`、`ms-playwright`、`NuGet\v3-cache`）；
    - **严禁误当缓存清理的核心禁区**：微信 `xwechat_files` / `WeChat Files`、Ollama `.ollama\models`、剪映工程草稿 `JianyingPro Drafts`、Docker/WSL `vhdx` 虚拟磁盘，以及排障期间的 `CrashDumps`。
@@ -199,3 +199,15 @@ python -X utf8 cyberbox.py render-patient-kit `
   2. **跨盘无损搬运铁律**：必须执行 **「复制到目标盘 → 逐项校验文件总数、相对路径与总字节数 100% 一致（核心资产校验 SHA-256）→ 用户确认无误后再移除桌面源」**，严禁裸调跨盘剪切；
   3. **入口与实体分离**：对仍需保留桌面顺手打开习惯的图库目录，可在原目录安全腾空后经授权建立 NTFS 目录联接（`mklink /J "<Desktop>\图库" "<归档盘>\图库"`，本工具单遍扫描器已自动识别并跳过 `ReparsePoint` 不重复计费）；
   4. **完工五项终验 + 单一收件箱防复胖**：自动复核所有插件配置路径可达、桌面 `.lnk` 零新增死链、软链接连通；并在桌面建立唯一的 **`00_临时中转`** 文件夹承接日常随手保存的散件，每月花 2 分钟归置一次即可彻底告别桌面复胖。
+
+---
+
+### 剧本 H：在线清理显卡着色器（`DXCache`）后窗口黑块 & 异构双屏副屏鼠标消失
+- **典型症状**：朋友刚在运行中的 Windows 桌面清理完 `AppData\Local\NVIDIA\DXCache`（选了“跳过正在使用的文件”），紧接着打开浏览器、聊天软件或切换标签页时出现**大量窗口局部或整块黑屏**，且在双显示器环境下**鼠标一移过主副屏边界进入副屏，光标图标直接隐身消失**（实际坐标仍在副屏，右键还能弹出菜单）。
+- **核心病根（三层机理叠加，`cyberbox.py perf` 已支持自动检出）**：
+  1. **常驻进程锁住的旧 `.nvph` 索引与已删着色器数据块失步**：清理时虽然退出了游戏，但从开机一直运行的 `dwm.exe`（桌面窗口管理器）、`explorer.exe`、`NVIDIA Overlay.exe` 及 Chromium 内核应用（QQ/浏览器等）在内存中仍攥着几十个小的 `.nvph` 着色器索引头文件句柄，而配套的大型编译后着色器数据块已被删光（`>1MB` 数据块降为 `0`）。窗口重绘或图层合成时，显卡驱动按旧索引去磁盘读取已删数据失败，DirectX / Chromium 管线无法绑定着色器而渲染出黑块；
+  2. **主副屏异构刷新率 + 异构 DPI 缩放下的 DWM / MPO 光标叠加层失效**：当主屏与副屏刷新率不同（如 `144Hz` + `59/60Hz`）且 DPI 缩放比例不同（如 `100%` + `125%`）时，副屏鼠标无法走原生直通硬件光标，必须依赖 `dwm.exe` 与显卡 **MPO（多平面叠加）** 着色器管线做实时缩放合成。`DXCache` 在线清空导致副屏光标叠加平面绑定失败，鼠标跨入副屏即失去渲染图层；
+  3. **后台远程串流光标钩子叠加放大**：若后台驻留了远程控制/游戏串流软件（如网易 UU 远程 `GameViewer`、向日葵、ToDesk、Parsec 等，尤其是曾在副屏建立过远程捕获会话），其屏幕捕获与硬件光标钩子在 DWM 图层异常时会进一步锁死副屏光标隐藏状态。
+- **两步立竿见影恢复法（100% 根治且不再复发）**：
+  1. **第 1 步（2 秒不关软件急救）**：同时按下键盘 **`Win + Ctrl + Shift + B`**（屏幕会黑闪 1 秒并听到“滴”的一声，Windows 会强制热重置显卡显示管线与 `dwm.exe` 双屏硬件光标层），并彻底退出后台驻留的远程串流客户端；
+  2. **第 2 步（彻底释放残缺句柄）**：若热重置后仍有部分窗口发黑或副屏无光标，**直接重启一次电脑**——只有重启才能彻底释放 `dwm.exe`、`explorer.exe`、`NVIDIA Overlay` 锁死的残缺 `.nvph` 文件句柄；开机后显卡驱动会自动从零建立完整配对的全新着色器缓存，黑屏与副屏无鼠标立即彻底消失。

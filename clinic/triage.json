@@ -65,6 +65,12 @@
       "title": "USB 设备枚举或识别失败",
       "match": "设备描述符请求失败|device descriptor request failed|usb\\s*设备枚举失败|usb device not recognized|无法识别的\\s*usb\\s*设备",
       "advice": "先排查桌面拓展台的纯供电口、独立机械开关、C转A单面转接头（可翻转 180 度复测）与上行数据线。指示灯亮仅代表通电，不代表数据线已通。"
+    },
+    {
+      "id": "display-shader-cursor",
+      "title": "窗口局部黑屏或副屏鼠标消失",
+      "match": "窗口(?:局部|整块)?(?:黑屏|发黑)|局部黑屏|副屏(?:鼠标|光标)(?:消失|不见)|鼠标移到副屏(?:直接)?消失",
+      "advice": "常见于在线清理显卡 DXCache 着色器后常驻进程旧 .nvph 索引失步，或异构双屏叠加远程串流光标钩子。先按 Win+Ctrl+Shift+B 热重置显卡与 DWM 光标层并退出后台远控软件；若仍发黑或无光标，重启一次电脑释放旧句柄即可根治。"
     }
   ],
   "buckets": {
