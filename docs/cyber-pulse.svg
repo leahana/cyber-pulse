@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="136" viewBox="0 0 520 136">
+  <title>赛博老中医</title>
+  <desc>一台长出两片嫩叶、戴着听诊器的复古电脑，两侧连着脉搏波形。</desc>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#32977a" stroke-width="3">
+      <path d="M16 78h53l9-10 12 20 13-46 15 62 11-34 7 8h62"/>
+      <path d="M322 78h53l9-10 12 20 13-46 15 62 11-34 7 8h62"/>
+      <circle cx="12" cy="78" r="4" fill="#a3e5c4"/>
+      <circle cx="508" cy="78" r="4" fill="#a3e5c4"/>
+    </g>
+    <path fill="#e9a74b" d="M165 34q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9Zm180-16q0 11 11 11-11 0-11 11 0-11-11-11 11 0 11-11Z"/>
+    <path d="M62 53h8m-4-4v8m384 39h8m-4-4v8" stroke="#67bb9d" stroke-width="3"/>
+    <ellipse cx="261" cy="125" rx="80" ry="6" fill="#32977a" opacity=".2"/>
+    <g stroke="#163b35" stroke-width="3.5">
+      <!-- Sprout -->
+      <path fill="#83d6a7" d="M248 33Q227 34 222 8q24-1 26 25Z"/>
+      <path fill="#c4edaf" d="M248 33q0-22 27-24-4 23-27 24Z"/>
+      <path d="m239 24 9 9 10-10" stroke-width="2.5"/>
+      <!-- Monitor and stand -->
+      <rect x="218" y="102" width="84" height="20" rx="5" fill="#a6c6b8"/>
+      <rect x="208" y="114" width="104" height="11" rx="5" fill="#fff2d6"/>
+      <rect x="202" y="32" width="116" height="76" rx="13" fill="#fff2d6"/>
+      <rect x="214" y="42" width="92" height="49" rx="8" fill="#1b5046"/>
+      <path d="M221 56v-3q0-4 4-4h16" stroke="#488775" stroke-width="3"/>
+      <path d="M244 60v8m32-8v8" stroke="#b3f5ce" stroke-width="6"/>
+      <path d="M253 71q7 9 14 0" stroke="#b3f5ce"/>
+      <path d="M231 73h5m48 0h5" stroke="#ffb783" stroke-width="4"/>
+      <path d="M219 99h18m5 0h4" stroke-width="3"/>
+      <circle cx="295" cy="99" r="3" fill="#57bd8b" stroke-width="2"/>
+      <!-- Stethoscope -->
+      <path d="M202 59q-10 0-10 12v7m126-19q10 0 10 12v13q0 17-18 17h-6" stroke-width="6"/>
+      <rect x="190" y="66" width="15" height="24" rx="6" fill="#83d6a7"/>
+      <rect x="315" y="66" width="15" height="24" rx="6" fill="#83d6a7"/>
+      <path d="M198 90v9a15 15 0 0 1-30 0v-4" stroke-width="5"/>
+      <circle cx="168" cy="91" r="10" fill="#ffd389"/>
+      <circle cx="168" cy="91" r="3.5" fill="#163b35" stroke="none"/>
+    </g>
+  </g>
+</svg>
